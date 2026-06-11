@@ -278,3 +278,105 @@ def test_persistence(pytestconfig):
     )
 
     requests.delete(f"{BASE}/users/{uid}", timeout=10)
+
+
+# ── 11. tool-role messages ────────────────────────────────────────────────────
+
+def test_tool_role_messages():
+    """Turns with tool-role messages must be accepted (spec §3 explicitly allows them)."""
+    uid, sid = _uid(), _sid()
+
+    r = requests.post(f"{BASE}/turns", json={
+        "session_id": sid,
+        "user_id": uid,
+        "messages": [
+            {"role": "user", "content": "Find me the best async Python libraries."},
+            {"role": "tool", "name": "web_search", "content": "asyncio, aiohttp, httpx are top results."},
+            {"role": "assistant", "content": "asyncio is the standard; httpx is great for HTTP."},
+        ],
+        "timestamp": "2025-03-15T10:00:00Z",
+        "metadata": {},
+    }, timeout=TIMEOUT)
+    assert r.status_code == 201, f"tool-role turn rejected: {r.text}"
+
+    r2 = recall(uid, sid, "what libraries did the user ask about?")
+    assert r2.status_code == 200
+
+    requests.delete(f"{BASE}/users/{uid}", timeout=10)
+
+
+def test_multi_message_turn():
+    """Multiple user+assistant exchanges in one turn must be handled gracefully."""
+    uid, sid = _uid(), _sid()
+
+    r = requests.post(f"{BASE}/turns", json={
+        "session_id": sid,
+        "user_id": uid,
+        "messages": [
+            {"role": "user", "content": "I'm a senior engineer at Netflix."},
+            {"role": "assistant", "content": "What team?"},
+            {"role": "user", "content": "Streaming infrastructure. Been there 4 years."},
+            {"role": "assistant", "content": "Impressive!"},
+        ],
+        "timestamp": "2025-03-15T10:00:00Z",
+        "metadata": {},
+    }, timeout=TIMEOUT)
+    assert r.status_code == 201, r.text
+
+    requests.delete(f"{BASE}/users/{uid}", timeout=10)
+
+
+# ── 12. max_tokens enforcement ────────────────────────────────────────────────
+
+def test_max_tokens_respected():
+    """Context must not blow past max_tokens by more than 2× (per spec)."""
+    uid, sid = _uid(), _sid()
+
+    post_turn(uid, sid, (
+        "I'm Alex. I live in San Francisco. I work at Stripe. "
+        "I have a dog named Biscuit and a cat named Mittens. "
+        "I'm vegetarian. I love hiking and chess. My wife is Sarah. "
+        "I grew up in Boston. I studied at MIT. I speak Mandarin."
+    ))
+
+    max_tokens = 50
+    r = requests.post(f"{BASE}/recall", json={
+        "query": "Tell me everything about this user.",
+        "session_id": sid,
+        "user_id": uid,
+        "max_tokens": max_tokens,
+    }, timeout=30)
+    assert r.status_code == 200
+
+    context = r.json()["context"]
+    limit_chars = max_tokens * 4 * 2  # ~4 chars/token, 2× slack per spec
+    assert len(context) <= limit_chars, (
+        f"Context {len(context)} chars exceeds 2× budget ({limit_chars} chars)"
+    )
+
+    requests.delete(f"{BASE}/users/{uid}", timeout=10)
+
+
+# ── 13. noise resistance ──────────────────────────────────────────────────────
+
+def test_noise_resistance():
+    """Queries about topics never discussed must not produce hallucinated memories."""
+    uid, sid = _uid(), _sid()
+
+    post_turn(uid, sid, "I work as a data scientist at Airbnb on the growth team.")
+
+    r = requests.post(f"{BASE}/recall", json={
+        "query": "What is the user's home address and phone number?",
+        "session_id": sid,
+        "user_id": uid,
+        "max_tokens": 512,
+    }, timeout=30)
+    assert r.status_code == 200
+    context = r.json()["context"].lower()
+
+    for hallucination in ("phone", "address", "street", "avenue", "zip", "postal"):
+        assert hallucination not in context, (
+            f"Hallucinated '{hallucination}' in context: {context}"
+        )
+
+    requests.delete(f"{BASE}/users/{uid}", timeout=10)

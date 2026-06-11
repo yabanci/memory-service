@@ -117,3 +117,26 @@ def test_recall_probe_queries(ingested_user):
     print(f"\n  Recall quality: {passed}/{len(PROBES)} = {score:.0%}")
 
     assert score >= 0.5, f"Recall quality too low: {score:.0%} ({failed})"
+
+
+def test_multi_hop_recall(ingested_user):
+    """
+    Multi-hop: connect pet name to city — requires two separate memories.
+    Fixture user has dog 'Bruno' (session 1) and lives in SF (session 2).
+    Query must surface both without them appearing in the same sentence.
+    """
+    r = requests.post(f"{BASE}/recall", json={
+        "query": "What city does the user with the dog named Bruno live in?",
+        "session_id": "probe-multihop",
+        "user_id":    ingested_user,
+        "max_tokens": 1024,
+    }, timeout=30)
+    assert r.status_code == 200
+
+    ctx = r.json()["context"].lower()
+    print(f"\n  Multi-hop context: {ctx[:400]}")
+
+    assert "bruno" in ctx or "dog" in ctx, "Pet memory missing from multi-hop result"
+    assert "san francisco" in ctx or "francisco" in ctx, (
+        f"Location memory missing from multi-hop result.\nContext: {ctx}"
+    )
