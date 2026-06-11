@@ -1,0 +1,28 @@
+[
+  {
+    "query": "Where does this user live?",
+    "expected_keywords": ["San Francisco", "francisco"],
+    "not_expected": ["New York", "NYC"]
+  },
+  {
+    "query": "Where does this user work?",
+    "expected_keywords": ["Notion"],
+    "not_expected": ["Stripe"]
+  },
+  {
+    "query": "What is the user's pet?",
+    "expected_keywords": ["Bruno", "dog"]
+  },
+  {
+    "query": "What are the user's dietary restrictions?",
+    "expected_keywords": ["vegetarian", "shellfish"]
+  },
+  {
+    "query": "Tell me about the user's spouse or family.",
+    "expected_keywords": ["Emma"]
+  },
+  {
+    "query": "What programming languages does this user prefer?",
+    "expected_keywords": ["Python", "TypeScript"]
+  }
+]

@@ -1,0 +1,35 @@
+[
+  {
+    "user_id": "fixture-user-1",
+    "session_id": "fixture-session-1",
+    "timestamp": "2025-01-10T09:00:00Z",
+    "messages": [
+      {"role": "user", "content": "Hi! I'm Alex, I work as a backend engineer at Stripe. I live in New York City with my wife Emma and our dog Bruno."},
+      {"role": "assistant", "content": "Nice to meet you, Alex! Stripe is a great company. How long have you been living in NYC?"},
+      {"role": "user", "content": "About three years. I'm vegetarian, by the way — have been for almost a decade."},
+      {"role": "assistant", "content": "That's impressive dedication! Any favourite vegetarian spots in the city?"}
+    ]
+  },
+  {
+    "user_id": "fixture-user-1",
+    "session_id": "fixture-session-2",
+    "timestamp": "2025-02-20T14:00:00Z",
+    "messages": [
+      {"role": "user", "content": "Big news — I just accepted an offer at Notion as a Staff Engineer. Starting next month!"},
+      {"role": "assistant", "content": "Congratulations! That's a big move from Stripe. Are you staying in NYC?"},
+      {"role": "user", "content": "No, we're moving to San Francisco for it. Emma is excited about the change. Also, Bruno turned 3 last week!"},
+      {"role": "assistant", "content": "What an adventure for the whole family! Bruno must be full of energy at 3."}
+    ]
+  },
+  {
+    "user_id": "fixture-user-1",
+    "session_id": "fixture-session-3",
+    "timestamp": "2025-03-15T11:00:00Z",
+    "messages": [
+      {"role": "user", "content": "I've been thinking — TypeScript is fine for large projects but I'd actually prefer Python for anything scripting or data-related."},
+      {"role": "assistant", "content": "That's a pretty common view. Python's ecosystem for data work is hard to beat."},
+      {"role": "user", "content": "Exactly. Oh and I just found out I'm allergic to shellfish too, had a bad reaction last weekend."},
+      {"role": "assistant", "content": "Oh no! I hope you're okay. That's definitely something to watch out for going forward."}
+    ]
+  }
+]
